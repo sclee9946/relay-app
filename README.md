@@ -53,7 +53,7 @@ java -jar target/relay.jar retry 20260819 ALL R2S           # 중계->수급, �
 
 | | 수급 → 중계 (S2R) | 중계 → 수급 (R2S) |
 |---|---|---|
-| 실행 시각 | 새벽 3시 | 새벽 4시 |
+| 실행 시각 | 새벽 1시 | 새벽 4시 |
 | 대상 테이블 조회 | `USE_YN='Y' AND LINK='S2R'` | `USE_YN='Y' AND LINK='R2S'` |
 | 컬럼 구조 조회 | `ALL_TAB_COLUMNS` (IF 테이블 기준, IF_SEQ/FLAG/OCCRNC_DT/SUCCESS_YN 제외) | `ALL_TAB_COLUMNS` UNION `ALL_TAB_COLUMNS@{metadata-db-link}` (`SOURCE_TABLE_NM` 수급 원본 테이블 기준, 동일하게 메타 컬럼 제외) |
 | 데이터 조회 | 수급 `IF_TABLE_NM`, `OCCRNC_DT >= 전날 00:00 AND < 금일 00:00 AND SUCCESS_YN='N'`, `IF_SEQ ASC` | 중계 `IF_TABLE_NM`, `SUCCESS_YN='N'` (**OCCRNC_DT 와 무관**), `IF_SEQ ASC` |

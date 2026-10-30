@@ -8,7 +8,7 @@ spring:
 # ------------------------------------------------------------------
 batch:
   schedule:
-    source-to-relay: "0 0 1 * * *"     # 수급 -> 중계 (새벽 3시)
+    source-to-relay: "0 0 1 * * *"     # 수급 -> 중계 (새벽 1시)
     relay-to-source: "0 0 4 * * *"     # 중계 -> 수급 (새벽 4시)
     cleanup-if-data: "0 0 5 * * *"     # IF 데이터 정리 (새벽 5시)
   zone: Asia/Seoul

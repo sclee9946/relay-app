@@ -43,7 +43,7 @@ public class BatchScheduler {
         this.notificationService = notificationService;
     }
 
-    /** 수급 -> 중계 (기본: 새벽 3시) */
+    /** 수급 -> 중계 (기본: 새벽 1시) */
     @Scheduled(cron = "${batch.schedule.source-to-relay}", zone = "${batch.zone}")
     public void runSourceToRelay() {
         runWithHistory("SOURCE_TO_RELAY", sourceToRelayService::run);
