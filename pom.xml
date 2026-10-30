@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.relay</groupId>
+    <artifactId>relay-app</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+    <name>relay-app</name>
+    <description>수급-중계 배치 연계 애플리케이션</description>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <!-- 2.7.x 는 JDK 1.8 을 공식 지원하는 마지막 Spring Boot 2 라인입니다. -->
+        <version>2.7.18</version>
+        <relativePath/>
+    </parent>
+
+    <properties>
+        <java.version>1.8</java.version>
+        <maven.compiler.source>1.8</maven.compiler.source>
+        <maven.compiler.target>1.8</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <!-- Spring Boot 기본 (Web 미사용, 배치 전용) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+
+        <!-- JDBC / 트랜잭션 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+
+        <!-- @Scheduled 사용을 위한 spring-context (starter 에 포함되지만 명시) -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+        </dependency>
+
+        <!-- MariaDB (중계 DB) 드라이버 -->
+        <dependency>
+            <groupId>org.mariadb.jdbc</groupId>
+            <artifactId>mariadb-java-client</artifactId>
+            <version>3.1.4</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/lib/mariadb-java-client-3.1.4.jar</systemPath>
+        </dependency>
+
+        <!--
+            Tibero 5 (수급 DB) JDBC 드라이버는 Maven Central 에 없는 상용 드라이버입니다.
+            아래 system-scope 로 등록해두었으니, tibero5-jdbc.jar 를 lib/ 폴더에 넣어주세요.
+            (사내 Nexus 등 사설 저장소가 있다면 system scope 대신 그쪽으로 옮기는 것을 권장합니다.)
+        -->
+        <dependency>
+            <groupId>com.tmax.tibero</groupId>
+            <artifactId>tibero5-jdbc</artifactId>
+            <version>5.0</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/lib/tibero5-jdbc.jar</systemPath>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>relay</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>com.relay.RelayApplication</mainClass>
+                    <!-- system-scope 의존성(tibero jdbc)도 fat-jar 에 포함시키기 위함 -->
+                    <includeSystemScope>true</includeSystemScope>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

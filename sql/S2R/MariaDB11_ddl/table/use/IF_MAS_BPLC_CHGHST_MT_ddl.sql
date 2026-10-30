@@ -1,0 +1,21 @@
+-- [IF/연계 사업장수동변경이력정보] 테이블 생성
+CREATE TABLE IF NOT EXISTS PETTXN.IF_MAS_BPLC_CHGHST_MT (
+	  IF_SEQ			DECIMAL(19,0)   NOT NULL                                COMMENT '[연계] PK 시퀀스(IF_MAS_BPLC_CHGHST_MT_SEQ)'
+	, BPLC_ID 			VARCHAR(10)     NOT NULL                                COMMENT '사업장ID'
+	, OFF_REGIST_DT		DATETIME        NULL                                    COMMENT '공문등록일자'
+	, CHCCTT			VARCHAR(1000)	NULL                                    COMMENT 'CHCCTT 미사용'
+	, REASON			VARCHAR(200)	NULL                                    COMMENT 'REASON 미사용'
+	, REGISTER_ID		VARCHAR(20)		NULL                                    COMMENT '_최초등록자ID'
+	, REGIST_DT			DATETIME        NULL                                    COMMENT '_최초등록시점'
+	, REGIST_IP			VARCHAR(80)		NULL                                    COMMENT '_최초등록IP'
+	, UPDUSR_ID			VARCHAR(20)		NULL                                    COMMENT '_최종수정자ID'
+	, UPDT_DT			DATETIME        NULL                                    COMMENT '_최종수정시점'
+	, UPDT_IP			VARCHAR(80)		NULL                                    COMMENT '_최종수정IP'
+	, SEQ				DECIMAL			NOT NULL                                COMMENT '_일련변호'
+	, FLAG				CHAR(1)			NOT NULL                                COMMENT '[연계] I: INSERT, U: UPDATETIME, D: DELETE'
+	, OCCRNC_DT			DATETIME                    DEFAULT CURRENT_TIMESTAMP   COMMENT '[연계] 발생일시'
+	, SUCCESS_YN		CHAR(1)						DEFAULT 'N'                 COMMENT '[연계] 성공여부'
+	, PRIMARY KEY (IF_SEQ)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='IF/연계 사업장수동변경이력정보';
+
+CREATE INDEX IX_IF_MAS_BPLC_CHGHST_MT_01 ON PETTXN.IF_MAS_BPLC_CHGHST_MT (SUCCESS_YN);

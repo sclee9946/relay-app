@@ -1,0 +1,90 @@
+spring:
+  main:
+    web-application-type: none   # 웹 화면 없음 (배치 전용)
+    banner-mode: off
+
+# ------------------------------------------------------------------
+# 배치 실행 시간 (cron) - 코드에 하드코딩하지 않고 여기서 관리
+# ------------------------------------------------------------------
+batch:
+  schedule:
+    source-to-relay: "0 0 1 * * *"     # 수급 -> 중계 (새벽 3시)
+    relay-to-source: "0 0 4 * * *"     # 중계 -> 수급 (새벽 4시)
+    cleanup-if-data: "0 0 5 * * *"     # IF 데이터 정리 (새벽 5시)
+  zone: Asia/Seoul
+
+# ------------------------------------------------------------------
+# 두 개의 DataSource - Tibero(수급) / MariaDB(중계)
+# ------------------------------------------------------------------
+datasource:
+  source:                              # Tibero 5 (수급 시스템)
+    driver-class-name: com.tmax.tibero.jdbc.TbDriver
+    jdbc-url: jdbc:tibero:thin:@10.1.10.47:9729:PTXN
+    username: petrwtxn
+    password: "!ppetrwtxn(04)"
+    hikari:
+      pool-name: source-tibero-pool
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+  relay:                               # MariaDB (중계 DB)
+    driver-class-name: org.mariadb.jdbc.Driver
+# 개발
+#    jdbc-url: jdbc:mariadb://10.1.10.56:23306/PETTXN?useUnicode=true&characterEncoding=UTF-8
+# 운영
+    jdbc-url: jdbc:mariadb://localhost:23306/PETTXN?useUnicode=true&characterEncoding=UTF-8
+    username: kpetro
+    password: "wjdqhqhdks1!"
+    hikari:
+      pool-name: relay-maria-pool
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+
+# ------------------------------------------------------------------
+# 애플리케이션 도메인 설정
+# ------------------------------------------------------------------
+relay-app:
+  # ALL_TAB_COLUMNS / ALL_CONSTRAINTS 조회 시 사용할 스키마(OWNER) 목록
+  source-owners:
+    - PETTXN
+    - PETRWTXN
+  # IF 테이블 관리 테이블 (수급 DB에 존재)
+  if-table-mng-name: TB_IF_TABLE_MNG
+  # 중계 DB(MariaDB)에서 연계 테이블이 위치한 스키마. 중계->수급(R2S) 방향의 조회/수정 시
+  # 테이블명 앞에 이 스키마를 붙인다 (예: KPIMS.IF_ETL_SUBSID). 수급->중계(S2R) 적재에는 영향 없음.
+  relay-schema: KPIMS
+  # 중계->수급(R2S) 컬럼 메타데이터 조회 시 UNION 대상 DB Link 및 그 너머 스키마(OWNER)
+  metadata-db-link: DL_DW
+  metadata-db-link-owners:
+    - PETDWH
+  # IF 데이터 보관 기간 (일) - 05시 정리 배치에서 사용
+  if-data-retention-days: 365
+  # IF 데이터 정리 배치의 1회 삭제 건수 (대량 삭제 부하 완화용 batch delete)
+  cleanup-chunk-size: 1000
+  # 수급->중계 / 중계->수급 연계 시 한 번에 읽고, 적재하고, 커밋하는 청크 크기(건).
+  # 하루 수백만 건이 생성되는 테이블도 이 단위로 나누어 처리한다.
+  chunk-size: 10000
+  # INSERT 1회 전송(bulk 패킷) 최대 행 수. max_allowed_packet 초과로 인한 Socket error 방지용 (chunk-size 이하로 설정)
+  insert-batch-size: 500
+  # 실패 알림용 SMS 발송 테이블 (해당 테이블에 INSERT 하면 KT 문자 발송되는 연동 트리거가 있음)
+  sms:
+    enabled: true
+    db-link: DL_HOME
+    sequence-name: SDK_SMS_SEQ.NEXTVAL
+    table-name: SDK_SMS_SEND
+    user-id: kpetro7
+    callback-no: "1577-7055"
+    receiver-no: "01096180915"
+  # 배치/이력 로그 테이블명
+  history:
+    batch-hist-table: TB_IF_BATCH_HIST
+    table-hist-table: TB_IF_TABLE_HIST
+    error-hist-table: TB_IF_ERROR_HIST
+
+logging:
+  level:
+    root: INFO
+    com.relay: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
