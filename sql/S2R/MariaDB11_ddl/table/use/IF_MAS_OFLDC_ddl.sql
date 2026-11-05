@@ -45,7 +45,6 @@ CREATE TABLE IF NOT EXISTS PETTXN.IF_MAS_OFLDC (
 	, OFLDC_ID					DECIMAL(37,0)	NOT NULL                                COMMENT '공문서ID'
 	, STT_VLTN_CD               VARCHAR(2)      NULL                                    COMMENT '법령위반코드'
 	, VLTN_YMD                  VARCHAR(8)      NULL                                    COMMENT '위반일자'
-	, ADMDSP_CD                 VARCHAR(2)      NULL                                    COMMENT '행정처분코드'
 	, DSPS_YMD                  VARCHAR(8)      NULL                                    COMMENT '처분일자'
 	, ARVT_MTGT_CD              VARCHAR(2)      NULL                                    COMMENT '가중감경코드'
 	, LWS_ACSTN_CD              VARCHAR(2)      NULL                                    COMMENT '소송고발코드'

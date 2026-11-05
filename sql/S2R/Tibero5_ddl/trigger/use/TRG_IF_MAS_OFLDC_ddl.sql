@@ -51,7 +51,6 @@ BEGIN
 			, OFLDC_ID
 			, STT_VLTN_CD
             , VLTN_YMD
-            , ADMDSP_CD
             , DSPS_YMD
             , ARVT_MTGT_CD
             , LWS_ACSTN_CD
@@ -102,7 +101,6 @@ BEGIN
 			, :NEW.OFLDC_ID
 			, :NEW.STT_VLTN_CD
             , :NEW.VLTN_YMD
-            , :NEW.ADMDSP_CD
             , :NEW.DSPS_YMD
             , :NEW.ARVT_MTGT_CD
             , :NEW.LWS_ACSTN_CD
@@ -155,7 +153,6 @@ BEGIN
 			, OFLDC_ID
 			, STT_VLTN_CD
             , VLTN_YMD
-            , ADMDSP_CD
             , DSPS_YMD
             , ARVT_MTGT_CD
             , LWS_ACSTN_CD
@@ -206,7 +203,6 @@ BEGIN
 			, :NEW.OFLDC_ID
 			, :NEW.STT_VLTN_CD
             , :NEW.VLTN_YMD
-            , :NEW.ADMDSP_CD
             , :NEW.DSPS_YMD
             , :NEW.ARVT_MTGT_CD
             , :NEW.LWS_ACSTN_CD
@@ -259,7 +255,6 @@ BEGIN
 			, OFLDC_ID
 			, STT_VLTN_CD
             , VLTN_YMD
-            , ADMDSP_CD
             , DSPS_YMD
             , ARVT_MTGT_CD
             , LWS_ACSTN_CD
@@ -310,7 +305,6 @@ BEGIN
 			, :OLD.OFLDC_ID
 			, :OLD.STT_VLTN_CD
             , :OLD.VLTN_YMD
-            , :OLD.ADMDSP_CD
             , :OLD.DSPS_YMD
             , :OLD.ARVT_MTGT_CD
             , :OLD.LWS_ACSTN_CD
