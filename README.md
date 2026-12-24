@@ -93,7 +93,9 @@ java -jar target/relay.jar retry 20260819 ALL R2S           # 중계->수급, �
     5000행을 한 패킷으로 보내면 MariaDB `max_allowed_packet` 초과 시 서버가 연결을 끊어 `Socket error / Connection reset` 이 발생할 수 있기 때문입니다.
   - `chunk-size` 를 10만처럼 크게 잡아도 동작하도록, JDBC fetch size 는 최대 5000, SUCCESS_YN UPDATE 는 5000행씩 나눠 전송합니다.
     청크가 클수록 메모리(힙)와 트랜잭션/언두 사용량이 커지므로 `-Xmx` 와 DB 부하를 보면서 조정하세요.
-- 05시 IF 데이터 정리 배치는 `LINK` 와 무관하게 등록된 모든 수급 IF 테이블을 대상으로 합니다.
+- 오전 8시 정리 배치는 `TB_IF_TABLE_MNG` 에서 `LINK='S2R'` 인 테이블(USE_YN 무관)을 조회해, **중계 DB** 의 같은 이름 연계 테이블에서
+  `OCCRNC_DT` 가 `relay-app.if-data-retention-days`(90일)보다 오래된 데이터를 `cleanup-chunk-size` 건씩 삭제합니다.
+  수급 DB 의 IF 테이블은 삭제하지 않습니다. 중계 DB 각 연계 테이블에 `OCCRNC_DT` 인덱스가 필요합니다.
 
 ## 5. 이력 / 실패 처리
 

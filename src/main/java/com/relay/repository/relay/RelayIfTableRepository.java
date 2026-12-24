@@ -38,6 +38,18 @@ public class RelayIfTableRepository {
     /** SUCCESS_YN 갱신(UPDATE) 을 한 번에 전송할 최대 행 수 */
     private static final int UPDATE_BATCH_SIZE = 5000;
 
+    /**
+     * 정리 배치 전용: OCCRNC_DT 가 cutoff 보다 오래된 행을 최대 chunkSize 건 삭제한다 (MariaDB DELETE ... LIMIT).
+     * 한 번의 호출이 하나의 짧은 트랜잭션(auto-commit)이므로 대량 삭제로 인한 락/undo 부담을 청크 단위로 나눈다.
+     * OCCRNC_DT 인덱스가 있어야 청크마다 전체 스캔하지 않는다.
+     * 테이블명은 S2R 적재와 동일하게 접속 스키마 기준(스키마 접두어 없음)으로 사용한다.
+     * @return 삭제된 건수
+     */
+    public int deleteOlderThan(String ifTableName, Timestamp cutoff, int chunkSize) {
+        String sql = "DELETE FROM " + ifTableName + " WHERE OCCRNC_DT < ? LIMIT ?";
+        return relayJdbcTemplate.update(sql, cutoff, chunkSize);
+    }
+
     private final JdbcTemplate relayJdbcTemplate;
 
     public RelayIfTableRepository(@Qualifier("relayJdbcTemplate") JdbcTemplate relayJdbcTemplate) {

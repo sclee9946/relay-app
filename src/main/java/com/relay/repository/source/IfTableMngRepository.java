@@ -51,15 +51,16 @@ public class IfTableMngRepository {
     }
 
     /**
-     * USE_YN, LINK 와 무관하게 등록된 IF 테이블 전체를 조회한다.
-     * 05시 IF 데이터 정리 배치는 현재 사용 중단된(USE_YN='N') 테이블에 남아있는 과거 데이터도 정리 대상이므로
-     * 이 메서드를 사용한다.
+     * USE_YN 과 무관하게 지정한 연계 방향(LINK)으로 등록된 테이블 전체를 조회한다.
+     * 중계 DB 연계 테이블 정리 배치(오전 8시)는 현재 사용 중단된(USE_YN='N') 테이블에 남아있는 과거 데이터도
+     * 정리 대상이므로 이 메서드를 사용한다.
      */
-    public List<IfTableMng> findAllTargets() {
+    public List<IfTableMng> findTargetsByLink(LinkType link) {
         String sql = "SELECT " + SELECT_COLUMNS
                 + "FROM " + props.getIfTableMngName() + " "
+                + "WHERE LINK = ? "
                 + "ORDER BY TABLE_ID ASC";
-        return sourceJdbcTemplate.query(sql, ROW_MAPPER);
+        return sourceJdbcTemplate.query(sql, ROW_MAPPER, link.name());
     }
 
     /**

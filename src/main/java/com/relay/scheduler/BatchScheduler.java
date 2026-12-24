@@ -55,10 +55,10 @@ public class BatchScheduler {
         runWithHistory("RELAY_TO_SOURCE", relayToSourceService::run);
     }
 
-    /** IF 데이터 정리 (기본: 새벽 5시) */
+    /** 중계 DB 연계 테이블 정리 (기본: 오전 8시) */
     @Scheduled(cron = "${batch.schedule.cleanup-if-data}", zone = "${batch.zone}")
     public void runCleanup() {
-//        runWithHistory("CLEANUP_IF_DATA", cleanupService::run);
+        runWithHistory("CLEANUP_IF_DATA", cleanupService::run);
     }
 
     private void runWithHistory(String batchType, java.util.function.Function<String, Integer> task) {
