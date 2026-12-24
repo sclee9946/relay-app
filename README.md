@@ -39,6 +39,11 @@ java -jar target/relay.jar retry 20260819 IF_MAS_BPLC S2R   # 수급->중계, �
 java -jar target/relay.jar retry 20260819 ALL S2R           # 수급->중계, 전체 테이블
 java -jar target/relay.jar retry 20260819 IF_MAS_BPLC R2S   # 중계->수급, 특정 테이블만
 java -jar target/relay.jar retry 20260819 ALL R2S           # 중계->수급, 전체 테이블
+
+# 중계 DB 연계 테이블 정리 수동 실행 (1회 실행 후 프로세스 종료, 오전 8시 정기 배치와 동일 로직)
+#   java -jar relay.jar cleanup [TABLE_NAME|ALL]    (인자 생략 시 ALL)
+java -jar target/relay.jar cleanup                          # LINK='S2R' 전체 테이블 (90일 초과분 삭제)
+java -jar target/relay.jar cleanup IF_MAS_BPLC              # 특정 테이블만
 ```
 
 ## 4. 연계 대상 테이블 관리 (TB_IF_TABLE_MNG) 와 LINK 컬럼

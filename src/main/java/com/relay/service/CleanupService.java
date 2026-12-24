@@ -4,6 +4,7 @@ import com.relay.config.RelayAppProperties;
 import com.relay.domain.IfTableMng;
 import com.relay.domain.LinkType;
 import com.relay.domain.TableHist;
+import com.relay.exception.RelayException;
 import com.relay.repository.relay.RelayIfTableRepository;
 import com.relay.repository.source.IfTableMngRepository;
 import com.relay.repository.source.TableHistRepository;
@@ -14,6 +15,8 @@ import org.springframework.stereotype.Service;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 오전 8시 중계 DB 연계 테이블 정리 배치 (요구사항 3-3, 26 변경).
@@ -45,25 +48,61 @@ public class CleanupService {
         this.props = props;
     }
 
+    /** 정기 배치(오전 8시): LINK='S2R' 전체 테이블 정리. @return 실패 없이 완료된 테이블 수 */
     public int run(String batchId) {
+        List<IfTableMng> targets = ifTableMngRepository.findTargetsByLink(LinkType.S2R);
+        return targets.size() - cleanup(batchId, targets);
+    }
+
+    /**
+     * 수동 실행(CLI)용: 특정 테이블 하나 또는 "ALL"(LINK='S2R' 전체)을 정리한다.
+     * @param tableName 원본 업무 테이블명 또는 IF 테이블명, 혹은 "ALL"
+     * @return 실패한 테이블 수
+     */
+    public int runManual(String batchId, String tableName) {
+        List<IfTableMng> all = ifTableMngRepository.findTargetsByLink(LinkType.S2R);
+        String name = tableName.trim();
+        List<IfTableMng> targets;
+        if ("ALL".equalsIgnoreCase(name)) {
+            targets = all;
+        } else {
+            targets = new ArrayList<>();
+            for (IfTableMng t : all) {
+                if (name.equalsIgnoreCase(t.getIfTableNm()) || name.equalsIgnoreCase(t.getSourceTableNm())) {
+                    targets.add(t);
+                }
+            }
+            if (targets.isEmpty()) {
+                throw new RelayException("CLEANUP_TARGET_NOT_FOUND",
+                        "정리 대상 테이블을 찾을 수 없습니다 (TB_IF_TABLE_MNG 에 LINK='S2R' 로 등록되어 있어야 합니다): " + tableName);
+            }
+        }
+        return cleanup(batchId, targets);
+    }
+
+    /** @return 실패한 테이블 수 (실패해도 다음 테이블을 계속 처리한다) */
+    private int cleanup(String batchId, List<IfTableMng> targets) {
         LocalDate cutoff = LocalDate.now().minusDays(props.getIfDataRetentionDays());
         Timestamp cutoffTs = Timestamp.valueOf(cutoff.atStartOfDay());
         int chunkSize = props.getCleanupChunkSize();
+        log.info("중계 연계 테이블 정리 시작. batchId={}, 대상 테이블 수={}, 보관 기준일(이전 삭제)={}, chunkSize={}",
+                batchId, targets.size(), cutoff, chunkSize);
 
-        int successCount = 0;
-        for (IfTableMng target : ifTableMngRepository.findTargetsByLink(LinkType.S2R)) {
+        int failedCount = 0;
+        for (IfTableMng target : targets) {
             LocalDateTime start = LocalDateTime.now();
             try {
                 int deleted = deleteOldDataInChunks(target.getIfTableNm(), cutoffTs, chunkSize);
+                log.info("중계 연계 테이블 정리 완료. table={}, 삭제={}건", target.getIfTableNm(), deleted);
                 tableHistRepository.insert(hist(batchId, target.getIfTableNm(), start, deleted, "SUCCESS", null));
-                successCount++;
             } catch (Exception e) {
+                failedCount++;
                 log.error("중계 연계 테이블 정리 실패. table={}", target.getIfTableNm(), e);
                 tableHistRepository.insert(hist(batchId, target.getIfTableNm(), start, 0, "FAIL", e.getMessage()));
                 notificationService.notifyFailure(batchId, target.getIfTableNm(), "CLEANUP_FAIL", e.getMessage());
             }
         }
-        return successCount;
+        return failedCount;
     }
 
     /**
