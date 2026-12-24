@@ -1,0 +1,38 @@
+#!/bin/bash
+
+APP_HOME=/home/relay/app
+PID_FILE=$APP_HOME/relay.pid
+
+if [ ! -f "$PID_FILE" ]; then
+    echo "Relay is not running."
+    exit 0
+fi
+
+PID=$(cat "$PID_FILE")
+
+if ! kill -0 "$PID" 2>/dev/null; then
+    echo "Relay process not found. Removing PID file."
+    rm -f "$PID_FILE"
+    exit 0
+fi
+
+echo "Stopping Relay... PID: $PID"
+
+kill "$PID"
+
+for i in {1..30}; do
+    if ! kill -0 "$PID" 2>/dev/null; then
+        echo "Relay stopped."
+        rm -f "$PID_FILE"
+        exit 0
+    fi
+
+    sleep 1
+done
+
+echo "Relay did not stop gracefully. Forcing shutdown..."
+kill -9 "$PID"
+
+rm -f "$PID_FILE"
+
+echo "Relay stopped."

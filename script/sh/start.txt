@@ -1,0 +1,29 @@
+#!/bin/bash
+
+APP_HOME=/home/relay/app
+LOG_HOME=/home/relay/logs
+JAVA_HOME=/home/relay/java/jdk-8u322-ojdkbuild
+JAR_FILE=$APP_HOME/relay.jar
+LOG_DIR=$LOG_HOME
+PID_FILE=$APP_HOME/relay.pid
+
+mkdir -p "$LOG_DIR"
+
+if [ -f "$PID_FILE" ]; then
+    PID=$(cat "$PID_FILE")
+
+    if kill -0 "$PID" 2>/dev/null; then
+        echo "Relay is already running. PID: $PID"
+        exit 1
+    else
+        rm -f "$PID_FILE"
+    fi
+fi
+
+LOG_FILE=$LOG_DIR/relay.log
+
+nohup "$JAVA_HOME/bin/java" -jar "$JAR_FILE" >> "$LOG_FILE" 2>&1 &
+
+echo $! > "$PID_FILE"
+
+echo "Relay started. PID: $(cat "$PID_FILE")"

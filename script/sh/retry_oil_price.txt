@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# 실행 환경 설정
+APP_DIR="/home/relay/app"
+JAR_FILE="$APP_DIR/relay.jar"
+LOG_DIR="/home/relay/logs"
+JAVA_HOME="/home/relay/java/jdk-8u322-ojdkbuild"
+
+# 오늘 날짜 (YYYYMMDD)
+TODAY=$(date +%Y%m%d)
+
+# 로그 디렉터리 생성
+mkdir -p "$LOG_DIR"
+
+# 로그 파일
+LOG_FILE="$LOG_DIR/retry_oil_price_$(date +%Y%m%d).log"
+
+# 실행
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] START retry $TODAY IF_OIL_PRICE_INFO R2S" >> "$LOG_FILE"
+
+nohup "$JAVA_HOME/bin/java" -jar "$JAR_FILE" retry "$TODAY" IF_OIL_PRICE_INFO R2S >> "$LOG_FILE" 2>&1
+
+RESULT=$?
+
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] END exit_code=$RESULT" >> "$LOG_FILE"
+
+exit "$RESULT"

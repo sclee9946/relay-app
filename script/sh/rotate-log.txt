@@ -1,0 +1,16 @@
+#!/bin/bash
+
+APP_HOME=/home/relay/app
+LOG_HOME=/home/relay/logs
+LOG_FILE=$LOG_HOME/relay.log
+
+DATE=$(date -d "yesterday" +%Y-%m-%d)
+ARCHIVE_FILE=$LOG_HOME/relay-$DATE.log
+
+if [ -f "$LOG_FILE" ] && [ -s "$LOG_FILE" ]; then
+        cp "$LOG_FILE" "$ARCHIVE_FILE"
+        truncate -s 0 "$LOG_FILE"
+fi
+
+find "$LOG_HOME" -name "relay-*.log" -type f -mtime +30 -delete
+find "$LOG_HOME" -name "retry_oil_price_*.log" -type f -mtime +30 -delete
